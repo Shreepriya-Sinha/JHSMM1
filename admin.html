@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>JHS Admin Portal</title>
+<style>
+:root{
+  --bg:#f0f4f8;--card:#fff;--pri:#1a3c6e;--text:#1e2d3d;--mut:#6b7c93;--bdr:#dde3ec;
+  --shd:0 2px 14px rgba(26,60,110,.10);--acc:#7b2ff7;--grn:#16a34a;--red:#dc2626;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+/* PASSWORD */
+#pw-gate{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0f1e3a 0%,#1a3c6e 60%,#2a1a5e 100%);display:flex;align-items:center;justify-content:center;}
+#pw-box{background:#fff;border-radius:18px;padding:40px 36px 36px;width:380px;box-shadow:0 8px 48px rgba(0,0,0,.45);text-align:center;}
+.pw-logo{font-size:22px;font-weight:900;letter-spacing:1px;color:#1a3c6e;margin-bottom:4px;}
+.pw-logo span{color:#f4a231;}
+.pw-sub{font-size:12px;color:#6b7c93;margin-bottom:28px;}
+.pw-lbl{font-size:11px;font-weight:700;color:#6b7c93;text-transform:uppercase;letter-spacing:.5px;text-align:left;margin-bottom:6px;}
+#pw-input{width:100%;border:2px solid #dde3ec;border-radius:8px;padding:10px 14px;font-size:15px;letter-spacing:2px;color:#1e2d3d;outline:none;transition:border .2s;text-align:center;}
+#pw-input:focus{border-color:#1a3c6e;}
+#pw-input.err{border-color:#dc2626;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+#pw-btn{margin-top:16px;width:100%;background:linear-gradient(90deg,#1a3c6e,#7b2ff7);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s;}
+#pw-btn:hover{opacity:.88;}
+#pw-err{margin-top:10px;font-size:12px;color:#dc2626;min-height:16px;}
+/* HEADER */
+.hdr{background:var(--pri);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.hdr-logo{font-size:20px;font-weight:800;letter-spacing:1px;}
+.hdr-logo span{color:#f4a231;}
+.hdr-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;color:#fde68a;}
+/* MAIN */
+.main{max-width:960px;margin:24px auto;padding:0 18px;}
+/* STEPS */
+.steps{display:flex;margin-bottom:24px;border-radius:12px;overflow:hidden;box-shadow:var(--shd);}
+.step{flex:1;text-align:center;padding:14px 6px;background:var(--card);border-top:3px solid var(--bdr);font-size:11px;font-weight:600;color:var(--mut);}
+.step.done{border-top-color:var(--grn);color:var(--grn);background:#f0fdf4;}
+.step.active{border-top-color:var(--acc);color:var(--acc);background:#f5f0ff;}
+.step-num{display:block;font-size:19px;font-weight:900;margin-bottom:2px;}
+/* CARDS */
+.card{background:var(--card);border-radius:14px;padding:22px;box-shadow:var(--shd);margin-bottom:18px;}
+.card-title{font-size:15px;font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:8px;}
+.card-sub{font-size:12px;color:var(--mut);margin-bottom:16px;}
+/* UPLOAD ZONE */
+.uz{border:2px dashed var(--bdr);border-radius:12px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;background:#fafbfd;}
+.uz:hover,.uz.drag{border-color:var(--acc);background:#f5f0ff;}
+.uz.success{border-color:var(--grn);background:#f0fdf4;}
+.uz-icon{font-size:38px;margin-bottom:8px;}
+.uz-title{font-size:14px;font-weight:700;margin-bottom:3px;}
+.uz-sub{font-size:11px;color:var(--mut);}
+.uz-file{font-size:12px;font-weight:700;color:var(--grn);margin-top:6px;}
+#file-input{display:none;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn-pri{background:linear-gradient(90deg,#1a3c6e,#7b2ff7);color:#fff;}
+.btn-pri:hover{opacity:.88;}
+.btn-grn{background:linear-gradient(90deg,#16a34a,#059669);color:#fff;}
+.btn-grn:hover{opacity:.88;}
+.btn-grn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-tmpl{background:#f0f4ff;border:1.5px solid #a5b4fc;color:#4338ca;}
+.btn-tmpl:hover{background:#e0e7ff;}
+/* STATUS */
+.sb{border-radius:8px;padding:11px 15px;font-size:12px;font-weight:600;margin-bottom:14px;}
+.sb.info{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
+.sb.ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
+.sb.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;}
+/* STATS ROW */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.stat{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:9px 15px;font-size:11px;}
+.stat-val{font-size:20px;font-weight:800;color:var(--pri);}
+.stat-lbl{color:var(--mut);}
+/* PREVIEW TABS */
+.ptabs{display:flex;gap:0;border-bottom:2px solid var(--bdr);margin-bottom:14px;}
+.ptab{padding:8px 18px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;}
+.ptab.on{color:var(--acc);border-bottom-color:var(--acc);}
+/* TABLE */
+.tw{overflow-x:auto;max-height:270px;overflow-y:auto;border-radius:8px;border:1px solid var(--bdr);}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead th{background:var(--pri);color:#fff;padding:7px 10px;text-align:left;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1;}
+tbody tr{border-bottom:1px solid var(--bdr);}
+tbody tr:hover{background:#f4f8ff;}
+tbody td{padding:6px 10px;white-space:nowrap;}
+/* INSTRUCTIONS */
+.instr{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin-top:14px;}
+.instr-title{font-size:12px;font-weight:700;color:#92400e;margin-bottom:8px;}
+.instr ol{padding-left:18px;}
+.instr li{font-size:12px;color:#78350f;margin-bottom:5px;line-height:1.6;}
+.instr code{background:#fef3c7;border-radius:3px;padding:1px 5px;font-family:monospace;font-size:11px;}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.gh-lbl{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.gh-inp{width:100%;border:1.5px solid var(--bdr);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--text);background:#fafbfd;outline:none;transition:border .2s;}
+.gh-inp:focus{border-color:var(--acc);}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="pw-gate">
+  <div id="pw-box">
+    <div style="font-size:38px;margin-bottom:10px;">🛡️</div>
+    <div class="pw-logo">JIO<span>HOTSTAR</span></div>
+    <div class="pw-sub">Admin Portal — Authorized Access Only</div>
+    <div class="pw-lbl">Admin Password</div>
+    <input id="pw-input" type="password" placeholder="••••••••" maxlength="30" autocomplete="off" onkeydown="if(event.key==='Enter')pwCheck()"/>
+    <button id="pw-btn" onclick="pwCheck()">Enter Admin Portal</button>
+    <div id="pw-err"></div>
+  </div>
+</div>
+
+<div id="admin-ui" style="display:none">
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">JIO<span>HOTSTAR</span> Admin Portal</div>
+    <div style="font-size:11px;color:#aac4e8;margin-top:2px;">Dashboard Data Management</div>
+  </div>
+  <div class="hdr-badge">🛡️ Admin Mode</div>
+</div>
+
+<div class="main">
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="s1"><span class="step-num">1</span>Download Template</div>
+    <div class="step" id="s2"><span class="step-num">2</span>Upload Excel</div>
+    <div class="step" id="s3"><span class="step-num">3</span>Preview Data</div>
+    <div class="step" id="s4"><span class="step-num">4</span>Generate Dashboard</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-title">📥 Step 1 — Download Excel Template</div>
+    <div class="card-sub">Download and fill this template with your latest sales data. It has 3 sheets matching the dashboard exactly.</div>
+    <div class="row">
+      <button class="btn btn-tmpl" onclick="downloadTemplate()">⬇️ Download JHS_Dashboard_Data.xlsx</button>
+      <span style="font-size:11px;color:var(--mut);">Contains all live data — 18 EMs · 18 ACT rows · 400+ clients</span>
+    </div>
+    <div class="instr">
+      <div class="instr-title">📋 Sheet Structure — What to Fill</div>
+      <ol>
+        <li><strong>Sheet 1 "SOW Data":</strong> <code>Period</code> <code>RH</code> <code>AD</code> <code>EM</code> <code>YT</code> <code>TV</code> <code>JHS</code> <code>SOW%</code> — Enter SOW as percentage e.g. <code>7.57</code> (not 0.0757)</li>
+        <li><strong>Sheet 2 "Activation Data":</strong> <code>EM</code> <code>Total</code> <code>JHS_Active</code> <code>YT_Active</code> <code>JHS_of_YT</code> <code>TV_Active</code> <code>JHS_of_TV</code> <code>Top5_YT_notJHS</code> <code>Top5_TV_notJHS</code> — Top5 columns are comma-separated client names</li>
+        <li><strong>Sheet 3 "Client Data":</strong> <code>EM</code> <code>RH</code> <code>AD</code> <code>Client_Name</code> <code>Adex</code> <code>SOW%</code> — One row per client. SOW% as percentage.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-title">📤 Step 2 — Upload Your Filled Excel</div>
+    <div class="card-sub">Upload the Excel file you filled with the latest data (.xlsx or .xls)</div>
+    <div class="uz" id="uz" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+      <div class="uz-icon" id="uz-icon">📊</div>
+      <div class="uz-title">Click to browse or drag & drop your Excel here</div>
+      <div class="uz-sub">Supports .xlsx and .xls formats</div>
+      <div class="uz-file" id="uz-file"></div>
+    </div>
+    <input type="file" id="file-input" accept=".xlsx,.xls" onchange="handleFile(this.files[0])"/>
+  </div>
+
+  <!-- STEP 3: PREVIEW (hidden until parsed) -->
+  <div class="card" id="preview-card" style="display:none">
+    <div class="card-title">👁️ Step 3 — Preview Parsed Data</div>
+    <div class="card-sub">Verify the data looks correct before generating the dashboard.</div>
+    <div id="parse-status"></div>
+    <div class="stats" id="stats-row"></div>
+    <div class="ptabs">
+      <div class="ptab on" onclick="showTab('sow',this)">SOW Data</div>
+      <div class="ptab" onclick="showTab('act',this)">Activation Data</div>
+      <div class="ptab" onclick="showTab('cli',this)">Client Data</div>
+    </div>
+    <div id="pt-sow"><div class="tw"><table id="tbl-sow"></table></div></div>
+    <div id="pt-act" style="display:none"><div class="tw"><table id="tbl-act"></table></div></div>
+    <div id="pt-cli" style="display:none"><div class="tw"><table id="tbl-cli"></table></div></div>
+  </div>
+
+  <!-- STEP 4: PUSH TO GITHUB -->
+  <div class="card" id="generate-card" style="display:none">
+    <div class="card-title">🚀 Step 4 — Push to GitHub Automatically</div>
+    <div class="card-sub">Enter your GitHub details once — the dashboard updates itself with one click, no manual upload needed.</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div>
+        <div class="gh-lbl">GitHub Username</div>
+        <input class="gh-inp" id="gh-user" placeholder="e.g. johndoe" oninput="saveGHSettings()"/>
+      </div>
+      <div>
+        <div class="gh-lbl">Repository Name</div>
+        <input class="gh-inp" id="gh-repo" placeholder="e.g. jiohotstar-dashboard" oninput="saveGHSettings()"/>
+      </div>
+      <div>
+        <div class="gh-lbl">Branch</div>
+        <input class="gh-inp" id="gh-branch" placeholder="main" value="main" oninput="saveGHSettings()"/>
+      </div>
+      <div>
+        <div class="gh-lbl">Personal Access Token &nbsp;<a href="https://github.com/settings/tokens/new?scopes=repo&description=JHS+Admin" target="_blank" style="font-size:10px;color:#7b2ff7;font-weight:600;">Create one ↗</a></div>
+        <input class="gh-inp" id="gh-token" type="password" placeholder="ghp_xxxxxxxxxxxx" oninput="saveGHSettings()"/>
+      </div>
+    </div>
+
+    <div id="gen-status"></div>
+
+    <div id="progress-wrap" style="display:none;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);margin-bottom:6px;">
+        <span id="prog-label">Connecting...</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div style="background:#e9ecef;border-radius:20px;height:8px;overflow:hidden;">
+        <div id="prog-bar" style="height:8px;border-radius:20px;background:linear-gradient(90deg,#1a3c6e,#7b2ff7);width:0%;transition:width .4s ease;"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn btn-grn" id="push-btn" onclick="pushToGitHub()">⚡ Push to GitHub Now</button>
+      <button class="btn" style="background:#f0f4ff;border:1.5px solid #a5b4fc;color:#4338ca;" onclick="downloadOnly()">⬇️ Download Only (Fallback)</button>
+    </div>
+
+    <div class="instr" style="margin-top:14px;">
+      <div class="instr-title">🔑 One-time Setup — How to get your Token</div>
+      <ol>
+        <li>Click <strong>"Create one ↗"</strong> above — it opens GitHub token page with correct settings pre-filled</li>
+        <li>Select <strong>Token (classic)</strong>, make sure <code>repo</code> checkbox is ticked, click <strong>Generate token</strong></li>
+        <li>Copy the token and paste above — it saves in your browser automatically</li>
+        <li>Your token never leaves your browser — it only talks directly to GitHub's official API</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+</div><!-- /admin-ui -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ─── PASSWORD ─────────────────────────────────────────────
+const ADMIN_PW = 'ADMIN@JHS';
+function pwCheck(){
+  const v = document.getElementById('pw-input').value;
+  if(v === ADMIN_PW){
+    document.getElementById('pw-gate').style.display = 'none';
+    document.getElementById('admin-ui').style.display = 'block';
+  } else {
+    const inp = document.getElementById('pw-input');
+    inp.style.animation = 'shake .3s ease';
+    inp.classList.add('err');
+    document.getElementById('pw-err').textContent = 'Incorrect password. Try again.';
+    inp.value = '';
+    setTimeout(()=>{ inp.classList.remove('err'); inp.style.animation = ''; }, 400);
+  }
+}
+
+// ─── PARSED DATA ──────────────────────────────────────────
+let pSOW = [], pACT = [], pCLI = [];
+
+// ─── DRAG & DROP ──────────────────────────────────────────
+function dragOver(e){ e.preventDefault(); document.getElementById('uz').classList.add('drag'); }
+function dragLeave(){ document.getElementById('uz').classList.remove('drag'); }
+function dropFile(e){
+  e.preventDefault();
+  document.getElementById('uz').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if(f) handleFile(f);
+}
+
+// ─── FILE HANDLER ─────────────────────────────────────────
+function handleFile(file){
+  if(!file) return;
+  document.getElementById('uz-file').textContent = '📂 ' + file.name;
+  document.getElementById('uz').classList.add('success');
+  document.getElementById('uz-icon').textContent = '✅';
+  setStep(2);
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, {type:'binary'});
+      parseWB(wb);
+    } catch(err){
+      showSB('parse-status','err','❌ Could not read file: ' + err.message);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+// ─── PARSE ────────────────────────────────────────────────
+function parseWB(wb){
+  const sn = wb.SheetNames;
+  const findSheet = (...keys) => {
+    const name = sn.find(n => keys.some(k => n.toLowerCase().includes(k)));
+    return name ? wb.Sheets[name] : wb.Sheets[sn[keys[0]==='sow'?0:keys[0]==='act'?1:2]];
+  };
+  const sowSheet = findSheet('sow');
+  const actSheet = findSheet('act','activ');
+  const cliSheet = findSheet('cli','client');
+
+  const g = (r, ...keys) => {
+    for(const k of keys){ const v = r[k] ?? r[k.toLowerCase()] ?? r[k.toUpperCase()]; if(v !== undefined && v !== '') return v; }
+    return '';
+  };
+
+  if(sowSheet){
+    pSOW = XLSX.utils.sheet_to_json(sowSheet, {defval:''}).map(r => ({
+      p:   String(g(r,'Period','period') || "FY'26"),
+      rh:  String(g(r,'RH','rh') || ''),
+      ad:  String(g(r,'AD','ad') || ''),
+      em:  String(g(r,'EM','em') || ''),
+      yt:  +(parseFloat(g(r,'YT','yt')) || 0).toFixed(2),
+      tv:  +(parseFloat(g(r,'TV','tv')) || 0).toFixed(2),
+      jhs: +(parseFloat(g(r,'JHS','jhs')) || 0).toFixed(2),
+      sow: +((parseFloat(g(r,'SOW%','SOW','sow')) || 0)/100).toFixed(5),
+    })).filter(r => r.em);
+  }
+
+  if(actSheet){
+    pACT = XLSX.utils.sheet_to_json(actSheet, {defval:''}).map(r => ({
+      em:  String(g(r,'EM','em') || ''),
+      tot: parseInt(g(r,'Total','total','TOT')) || 0,
+      ja:  parseInt(g(r,'JHS_Active','JHS Active','ja')) || 0,
+      ya:  parseInt(g(r,'YT_Active','YT Active','ya')) || 0,
+      jy:  parseInt(g(r,'JHS_of_YT','JHS of YT','jy')) || 0,
+      ta:  parseInt(g(r,'TV_Active','TV Active','ta')) || 0,
+      jt:  parseInt(g(r,'JHS_of_TV','JHS of TV','jt')) || 0,
+      t5y: String(g(r,'Top5_YT_notJHS','Top5 YT notJHS','t5y') || ''),
+      t5t: String(g(r,'Top5_TV_notJHS','Top5 TV notJHS','t5t') || ''),
+    })).filter(r => r.em);
+  }
+
+  if(cliSheet){
+    pCLI = XLSX.utils.sheet_to_json(cliSheet, {defval:''}).map(r => ({
+      n:    String(g(r,'Client_Name','Client Name','n') || ''),
+      em:   String(g(r,'EM','em') || ''),
+      rh:   String(g(r,'RH','rh') || ''),
+      ad:   String(g(r,'AD','ad') || ''),
+      adex: +(parseFloat(g(r,'Adex','adex','ADEX')) || 0).toFixed(2),
+      sow:  +((parseFloat(g(r,'SOW%','SOW','sow')) || 0)/100).toFixed(5),
+    })).filter(r => r.n);
+  }
+
+  // Show preview
+  document.getElementById('preview-card').style.display = 'block';
+  const ok = pSOW.length > 0 && pACT.length > 0 && pCLI.length > 0;
+  if(ok){
+    showSB('parse-status','ok',`✅ Parsed successfully — ${pSOW.length} SOW rows · ${pACT.length} EM activation rows · ${pCLI.length} client records`);
+  } else {
+    showSB('parse-status','err','⚠️ Some sheets may be empty or named differently. Check sheet names match: "SOW Data", "Activation Data", "Client Data".');
+  }
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat"><div class="stat-val">${pSOW.length}</div><div class="stat-lbl">SOW Rows</div></div>
+    <div class="stat"><div class="stat-val">${pACT.length}</div><div class="stat-lbl">EMs (Activation)</div></div>
+    <div class="stat"><div class="stat-val">${pCLI.length}</div><div class="stat-lbl">Client Records</div></div>
+    <div class="stat"><div class="stat-val">${new Set(pSOW.map(d=>d.rh)).size}</div><div class="stat-lbl">RH Count</div></div>
+    <div class="stat"><div class="stat-val">${new Set(pSOW.map(d=>d.em)).size}</div><div class="stat-lbl">EM Count</div></div>
+  `;
+
+  renderTbl('tbl-sow', pSOW, ['p','rh','ad','em','yt','tv','jhs','sow']);
+  renderTbl('tbl-act', pACT, ['em','tot','ja','ya','jy','ta','jt','t5y','t5t']);
+  renderTbl('tbl-cli', pCLI, ['n','em','rh','ad','adex','sow']);
+
+  setStep(3);
+  document.getElementById('generate-card').style.display = 'block';
+}
+
+// ─── RENDER TABLE ─────────────────────────────────────────
+function renderTbl(id, data, cols){
+  const tbl = document.getElementById(id);
+  if(!data.length){ tbl.innerHTML = '<tr><td style="padding:20px;color:#999;text-align:center">No data found</td></tr>'; return; }
+  const hdr = cols.map(c=>`<th>${c}</th>`).join('');
+  const rows = data.slice(0,80).map(row=>{
+    const cells = cols.map(c=>{
+      let v = row[c];
+      if(c==='sow') v = (v*100).toFixed(2)+'%';
+      else if(typeof v === 'number') v = v;
+      return `<td>${v??''}</td>`;
+    }).join('');
+    return `<tr>${cells}</tr>`;
+  }).join('');
+  tbl.innerHTML = `<thead><tr>${hdr}</tr></thead><tbody>${rows}</tbody>`;
+  if(data.length>80) tbl.innerHTML += `<tr><td colspan="${cols.length}" style="text-align:center;padding:8px;color:#999;font-size:10px">...and ${data.length-80} more rows</td></tr>`;
+}
+
+// ─── PREVIEW TABS ─────────────────────────────────────────
+function showTab(id, btn){
+  ['sow','act','cli'].forEach(t => document.getElementById('pt-'+t).style.display = t===id?'block':'none');
+  document.querySelectorAll('.ptab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ─── BUILD UPDATED HTML ───────────────────────────────────
+function buildUpdatedHTML(original) {
+  const sowStr = 'const SOWDATA=' + JSON.stringify(pSOW) + ';';
+  const actStr = 'const ACTDATA=' + JSON.stringify(pACT) + ';';
+  const cliStr = 'const CDATA='   + JSON.stringify(pCLI) + ';';
+  let html = original;
+  html = html.replace(/const SOWDATA\s*=\s*\[[\s\S]*?\];/, sowStr);
+  html = html.replace(/const ACTDATA\s*=\s*\[[\s\S]*?\];/, actStr);
+  html = html.replace(/const CDATA\s*=\s*\[[\s\S]*?\];/,   cliStr);
+  return html;
+}
+
+// ─── PROGRESS HELPER ──────────────────────────────────────
+function setProgress(pct, label) {
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-label').textContent = label;
+}
+
+// ─── PUSH TO GITHUB ───────────────────────────────────────
+async function pushToGitHub() {
+  const user   = document.getElementById('gh-user').value.trim();
+  const repo   = document.getElementById('gh-repo').value.trim();
+  const branch = document.getElementById('gh-branch').value.trim() || 'main';
+  const token  = document.getElementById('gh-token').value.trim();
+
+  if(!user || !repo || !token) {
+    showSB('gen-status','err','❌ Please fill in GitHub Username, Repository Name, and Token.');
+    return;
+  }
+
+  const btn = document.getElementById('push-btn');
+  btn.disabled = true; btn.textContent = '⏳ Pushing...';
+  document.getElementById('gen-status').innerHTML = '';
+
+  const API = `https://api.github.com/repos/${user}/${repo}/contents/index.html`;
+  const headers = { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' };
+
+  try {
+    // Step 1: Fetch current file from GitHub API
+    setProgress(20, '📡 Fetching current index.html from GitHub...');
+    const getResp = await fetch(`${API}?ref=${branch}`, { headers });
+    if(getResp.status === 401) throw new Error('Token is invalid or expired. Please create a new token.');
+    if(getResp.status === 404) throw new Error(`File not found. Check username "${user}", repo "${repo}", branch "${branch}" — and make sure index.html exists.`);
+    if(!getResp.ok) throw new Error(`GitHub API error: ${getResp.status} ${getResp.statusText}`);
+
+    const fileData = await getResp.json();
+    const sha = fileData.sha;
+
+    // Step 2: Decode & rebuild
+    setProgress(50, '🔧 Embedding new data into dashboard...');
+    const originalHTML = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g,''))));
+    const updatedHTML  = buildUpdatedHTML(originalHTML);
+
+    if(updatedHTML === originalHTML) {
+      throw new Error('Could not find SOWDATA in the fetched file. Check that index.html has the expected structure.');
+    }
+
+    // Step 3: Encode & push
+    setProgress(75, '🚀 Pushing updated file to GitHub...');
+    const encoded = btoa(unescape(encodeURIComponent(updatedHTML)));
+    const now = new Date().toLocaleString('en-IN', {timeZone:'Asia/Kolkata'});
+
+    const putResp = await fetch(API, {
+      method: 'PUT', headers,
+      body: JSON.stringify({
+        message: `Dashboard data updated — ${now} (IST)`,
+        content: encoded,
+        sha: sha,
+        branch: branch
+      })
+    });
+
+    if(!putResp.ok) {
+      const err = await putResp.json();
+      throw new Error(`Push failed: ${err.message}`);
+    }
+
+    setProgress(100, '✅ Successfully pushed to GitHub!');
+    showSB('gen-status','ok',`✅ Done! Dashboard updated on GitHub. It will go live at <strong>https://${user}.github.io/${repo}/</strong> in about 1 minute.`);
+    setStep(4);
+    btn.textContent = '✅ Pushed to GitHub!';
+
+  } catch(err) {
+    setProgress(0, '');
+    document.getElementById('progress-wrap').style.display = 'none';
+    showSB('gen-status','err','❌ ' + err.message);
+    btn.disabled = false; btn.textContent = '⚡ Push to GitHub Now';
+  }
+}
+
+// ─── DOWNLOAD ONLY (FALLBACK) ─────────────────────────────
+async function downloadOnly() {
+  try {
+    const user  = document.getElementById('gh-user').value.trim();
+    const repo  = document.getElementById('gh-repo').value.trim();
+    const branch= document.getElementById('gh-branch').value.trim() || 'main';
+    const token = document.getElementById('gh-token').value.trim();
+
+    let html;
+    if(user && repo && token) {
+      // Try to get from GitHub
+      const API = `https://api.github.com/repos/${user}/${repo}/contents/index.html?ref=${branch}`;
+      const r = await fetch(API, { headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }});
+      if(r.ok) {
+        const d = await r.json();
+        html = buildUpdatedHTML(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
+      }
+    }
+    if(!html) {
+      // Last resort: try same-origin fetch
+      const r2 = await fetch('index.html', {cache:'no-store'});
+      if(r2.ok) html = buildUpdatedHTML(await r2.text());
+    }
+    if(!html) throw new Error('Could not fetch index.html. Fill in GitHub credentials to download via API.');
+
+    const blob = new Blob([html], {type:'text/html'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'index.html'; a.click();
+    URL.revokeObjectURL(url);
+    showSB('gen-status','ok','✅ Downloaded! Upload this file to GitHub manually to update the dashboard.');
+  } catch(err) {
+    showSB('gen-status','err','❌ ' + err.message);
+  }
+}
+
+// ─── SAVE / LOAD GITHUB SETTINGS ─────────────────────────
+function saveGHSettings() {
+  localStorage.setItem('jhs_gh', JSON.stringify({
+    user:   document.getElementById('gh-user').value,
+    repo:   document.getElementById('gh-repo').value,
+    branch: document.getElementById('gh-branch').value,
+    token:  document.getElementById('gh-token').value,
+  }));
+}
+function loadGHSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('jhs_gh')||'null');
+    if(!s) return;
+    if(s.user)   document.getElementById('gh-user').value   = s.user;
+    if(s.repo)   document.getElementById('gh-repo').value   = s.repo;
+    if(s.branch) document.getElementById('gh-branch').value = s.branch;
+    if(s.token)  document.getElementById('gh-token').value  = s.token;
+  } catch(e){}
+}
+
+// ─── DOWNLOAD EXCEL TEMPLATE (FULL LIVE DATA) ─────────────
+function downloadTemplate(){
+  const wb = XLSX.utils.book_new();
+
+  // ── SOW DATA (all 18 rows from live dashboard) ──
+  const sowRows = [
+    ['Period','RH','AD','EM','YT','TV','JHS','SOW%'],
+    ["FY'26","Kautilya Sharma","Neha Arora","Karan Tevetia",168.2,36.9,16.8,7.571],
+    ["FY'26","Kautilya Sharma","Tushar Rajvanshi","Shivangi Chaudhary",131.5,36.6,15.5,8.442],
+    ["FY'26","Kautilya Sharma","Tushar Rajvanshi","Yash Kanodia",60.8,106.9,17.5,9.449],
+    ["FY'26","Kautilya Sharma","Rishiraj Srivastava","Khushboo Chowdhary",11.3,26.3,9.1,19.486],
+    ["FY'26","Kautilya Sharma","Neha Arora","Yogesh Negi",59.7,70.2,14.5,10.042],
+    ["FY'26","Kautilya Sharma","Rishiraj Srivastava","Anish Kumar",122.3,145.9,10.1,3.629],
+    ["FY'26","Kautilya Sharma","Tushar Rajvanshi","Rohini Das",313.5,19.5,16.9,4.830],
+    ["FY'26","Kautilya Sharma","Rishiraj Srivastava","Dakshay Mangal",15.7,41.1,19.7,25.752],
+    ["FY'26","Liton Sil","Liton Sil","TBH-Kolkata",18.8,115.1,5.8,4.152],
+    ["FY'26","Liton Sil","Liton Sil","Mohana Dutta",56.7,161.7,15.7,6.707],
+    ["FY'26","Kautilya Sharma","Neha Arora","TBH",0,0,0,0],
+    ["FY'26","Lokanand Hullur","Adil Lakhani","Paridhi Golcha",143.9,6.6,34.5,18.649],
+    ["FY'26","Lokanand Hullur","Adil Lakhani","Rohan L",168.0,22.7,8.92,4.468],
+    ["FY'26","Lokanand Hullur","Parv Gupta","Yash Chandhok",57.1,36.9,3.4,3.491],
+    ["FY'26","Lokanand Hullur","Parv Gupta","Sooraj Shetty",21.7,67.5,5.9,6.204],
+    ["FY'26","Lokanand Hullur","Parv Gupta","Soubir Bhattacharya",33.8,37.5,2.8,3.779],
+    ["FY'26","Lokanand Hullur","Pushpdeep Bahade","Nisianth",21.5,68.9,14.8,14.068],
+    ["FY'26","Lokanand Hullur","Pushpdeep Bahade","Blesson Thomas",170.8,43.5,30.9,12.602],
+  ];
+  const sowWS = XLSX.utils.aoa_to_sheet(sowRows);
+  sowWS['!cols'] = [{wch:9},{wch:20},{wch:22},{wch:24},{wch:8},{wch:8},{wch:8},{wch:8}];
+  XLSX.utils.book_append_sheet(wb, sowWS, 'SOW Data');
+
+  // ── ACTIVATION DATA (all 18 EM rows from live dashboard) ──
+  const actRows = [
+    ['EM','Total','JHS_Active','YT_Active','JHS_of_YT','TV_Active','JHS_of_TV','Top5_YT_notJHS','Top5_TV_notJHS'],
+    ["Karan Tevetia",72,29,25,14,9,6,"Easy Trip Planners,Cars24 Services,Mohan Clothing,Lauritz Knudsen,Ims Mercantiles (Digitek)","Shree Cement,Qualcomm,Somany Ceramics"],
+    ["Shivangi Chaudhary",12,11,8,8,5,5,"",""],
+    ["Yash Kanodia",10,8,6,6,5,5,"",""],
+    ["Khushboo Chowdhary",10,7,7,6,5,5,"Paytm.Com",""],
+    ["Yogesh Negi",72,28,20,12,15,10,"Lenskart.Com,Uniqlo India,Suzuki Motorcycles,Ozone Group,BMW","Lenskart.Com,Whirlpool,Suzuki Motorcycles,Mccain Foods India,Orient"],
+    ["Anish Kumar",11,9,9,7,8,6,"HP,Kajaria Ceramics","HP,Kajaria Ceramics"],
+    ["Rohini Das",10,8,7,6,5,4,"Veeba Foods","Veeba Foods"],
+    ["Dakshay Mangal",11,10,7,7,5,5,"",""],
+    ["TBH-Kolkata",36,10,10,6,8,6,"Greenply,Dollar Industries,Century Plyboards,Tata Steel","Dollar Industries,Greenply"],
+    ["Mohana Dutta",19,10,9,7,10,8,"Guiltfree Industries,Ganesh Grains","Deys Medical,Ganesh Grains"],
+    ["TBH",1,0,0,0,0,0,"",""],
+    ["Paridhi Golcha",50,10,22,8,4,3,"Dubai Tourism,Grammarly,Coursera,ARAMCO,Perplexity AI","Turkey Tourism"],
+    ["Rohan L",55,18,25,11,7,3,"Trivago,Krafton Inc,Hostinger Intl Ltd,Autodesk,Singapore Airline (Sg)","Trivago,Pran Foods,Walt Disney,Singapore Tourism"],
+    ["Yash Chandhok",27,7,11,6,6,2,"Dell India,Puma,Kiranakart Technologies,Fyers Securities,Greaves Electric Mobility","Kiranakart Technologies,Mtr Foods,Phonepe,Greaves Electric Mobility"],
+    ["Sooraj Shetty",27,14,8,6,12,7,"Sangeetha Mobiles,Paragon Footwear","G R B Dairy Foods,White Gold Money,Paragon Footwear,Dairy Classic,Sangeetha Mobiles"],
+    ["Soubir Bhattacharya",24,10,13,8,4,4,"Nobroker Technologies,Duroflex,Orchard Healthcare,Curefoods India,Cultfit Healthcare",""],
+    ["Nisianth",12,8,6,4,6,6,"Billionbrains Garage Venture,Pronto",""],
+    ["Blesson Thomas",11,9,11,9,4,4,"Roppen Transportation Services,Snabbit",""],
+  ];
+  const actWS = XLSX.utils.aoa_to_sheet(actRows);
+  actWS['!cols'] = [{wch:24},{wch:7},{wch:11},{wch:10},{wch:10},{wch:10},{wch:10},{wch:55},{wch:55}];
+  XLSX.utils.book_append_sheet(wb, actWS, 'Activation Data');
+
+  // ── CLIENT DATA (all records from live dashboard) ──
+  const CDATA=[{"n":"Aakash Educational Services","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":3.3,"sow":0.1515},{"n":"Adobe Software","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":100.9,"sow":0.0089},{"n":"Agilus Diagnostics, Fortis Healtcare","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.1,"sow":1.0},{"n":"Agoda Company","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":12.1,"sow":1.0},{"n":"Agrotech Foods","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":11.4,"sow":0.1053},{"n":"Air India","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":7.1,"sow":0.2535},{"n":"Airbnb","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":0,"sow":0},{"n":"Akzo Noble","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":5.2,"sow":0.0192},{"n":"Amar Packaging","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":0.8,"sow":1.0},{"n":"American Express (Ho)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.4,"sow":0.75},{"n":"Jeena Seekho","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.4,"sow":1.0},{"n":"APL Apollo","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Apollo Tyres","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":7.7,"sow":0.0649},{"n":"Asahi India Glass","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":1.0,"sow":1.0},{"n":"Asian Footwears","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":3.2,"sow":0.5938},{"n":"Astro Arun Pandit","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":4.0,"sow":0.025},{"n":"Astrotalk","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":9.9,"sow":0.6061},{"n":"Au Small Finance Bank","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":0.5,"sow":1.0},{"n":"Bakingo","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Bata India","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":1.7,"sow":0.4706},{"n":"Bikaji","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":18.0,"sow":0.1389},{"n":"Bimbo Bakeries India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.7,"sow":0.4286},{"n":"Bissell Tech","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Blue Heaven Cosmetics","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.9,"sow":1.0},{"n":"Bmw","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":1.7,"sow":0},{"n":"Boat","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":8.2,"sow":0.0244},{"n":"BONN BISCUITS PRIVATE LIMITED","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.8,"sow":0.125},{"n":"Borges Oil","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.1,"sow":1.0},{"n":"Brown-Forman India","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":0,"sow":0},{"n":"C P Milk And Food Products","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.2,"sow":1.0},{"n":"Campus Activewear","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":10.0,"sow":0.07},{"n":"Canara Hsbc","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":4.6,"sow":0.2174},{"n":"Cargill India","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":7.0,"sow":0.1857},{"n":"Carlsberg India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.7,"sow":0},{"n":"Cars24 Services","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":22.5,"sow":0},{"n":"CP Plus","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":0,"sow":0},{"n":"Create Connect Solutions","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Crocs India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":4.2,"sow":0.1429},{"n":"Delhivery (Ecom Express)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":11.1,"sow":0.018},{"n":"Dfm Foods","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":8.4,"sow":0.1071},{"n":"Dilbagh Group","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":0,"sow":0},{"n":"Dish Tv","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":31.5,"sow":0.0317},{"n":"Dr Oetker India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":5.2,"sow":0.0577},{"n":"Dyson Technology India","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":5.1,"sow":0.2745},{"n":"Easy Trip Planners","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":83.9,"sow":0},{"n":"Edstead Media","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":1.2,"sow":1.0},{"n":"Eggoz","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.2,"sow":1.0},{"n":"Eicher Motors","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":34.6,"sow":0.026},{"n":"Eli Lilly","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":0,"sow":0},{"n":"FableStreet","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Farmley","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":2.3,"sow":0.2609},{"n":"Fena","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":28.6,"sow":0.0944},{"n":"Well Being Nutrition","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Field Fresh Foods","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.5,"sow":1.0},{"n":"Fixderma India","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":10.3,"sow":0.1942},{"n":"Fuji Films India","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":5.6,"sow":0.8036},{"n":"G-Mobile Devices","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.6,"sow":1.0},{"n":"GD Foods (Tops)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.4,"sow":1.0},{"n":"GMO MEDIA PRIVATE LIMITED","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.1,"sow":1.0},{"n":"Greenlam Laminates","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"H & M","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":33.3,"sow":0.0751},{"n":"Hamdard","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":2.3,"sow":0.2174},{"n":"Havells","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":18.8,"sow":0.0106},{"n":"Healthkart (Brightlife Sciences) / Muscle Blaze","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Hilton","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":7.9,"sow":0.1772},{"n":"Hindware","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":1.5,"sow":0.9333},{"n":"Hitachi Ltd","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Housing.Com","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":1.3,"sow":0.1538},{"n":"Hp","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":11.2,"sow":0},{"n":"Ihg Group Of Hotels","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.4,"sow":1.0},{"n":"Ims Mercantiles (Digitek)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":6.6,"sow":0},{"n":"IND Money","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Interglobe Hotels and Group + Indigo + Accor +Ibis","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"J K Tyre","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":1.2,"sow":0},{"n":"Jaquar & Co","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":1.7,"sow":0.8235},{"n":"Jk Cement","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":8.8,"sow":0.1705},{"n":"K R Mangalam Group","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.5,"sow":0.4},{"n":"Kajaria Ceramics","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":1.1,"sow":0},{"n":"Kama Ayurveda","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":1.0,"sow":0.7},{"n":"Ken Lifestyles","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Kent Water Purifier","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":5.9,"sow":0.1186},{"n":"Kia Motors","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":27.7,"sow":0.0144},{"n":"Kohler","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":5.3,"sow":0.1887},{"n":"KP Pan Masala","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.3,"sow":1.0},{"n":"Krbl","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":40.8,"sow":0.0417},{"n":"Lahori Jeera","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":0,"sow":0},{"n":"Lauritz Knudsen","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":8.1,"sow":0},{"n":"Leg Go Group","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":2.7,"sow":0.3333},{"n":"Lenskart.Com","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":32.0,"sow":0},{"n":"Lotus Herbal","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":7.6,"sow":0.5132},{"n":"Lt Foods","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":18.7,"sow":0.0214},{"n":"Lufthansa/Swiss Air","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.7,"sow":1.0},{"n":"Luxor Pens","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.5,"sow":1.0},{"n":"Luxottica","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":2.0,"sow":0.7},{"n":"Bombay Shaving Company","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Mars Cosmetics","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Mars International India","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":130.3,"sow":0.0015},{"n":"Mastercard","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":1.9,"sow":0.8947},{"n":"Mc Donalds","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":25.4,"sow":0.0394},{"n":"Mccain Foods India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":1.5,"sow":0},{"n":"Mcvities","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":1.4,"sow":1.0},{"n":"Merino Industries","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":2.6,"sow":0.7308},{"n":"MG Motors","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":5.0,"sow":0.1},{"n":"Mittal Electronics (Sujata Appliances)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":6.9,"sow":0.0435},{"n":"Mobikwik","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Modi Naturals","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":2.8,"sow":0.7857},{"n":"Mohan Clothing","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":12.0,"sow":0},{"n":"Morepen Lab","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Motorola","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":225.3,"sow":0.0013},{"n":"MSD Pharma","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Mtch India Services (Tinder)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.4,"sow":0},{"n":"Multani Pharmaceuticals","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":1.0,"sow":1.0},{"n":"My wishcare","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Nissan","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":1.6,"sow":0.5625},{"n":"Niva Bupa Health Insurance","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":3.5,"sow":0.1714},{"n":"Jindal Steel","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Nokia","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":3.7,"sow":0.2973},{"n":"Omron Healthcare","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.5,"sow":0.4},{"n":"Orient","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":1.1,"sow":0},{"n":"Ozone Group","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":1.9,"sow":0},{"n":"Panasonic India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":1.8,"sow":0},{"n":"Parryware Roca","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.2,"sow":1.0},{"n":"Paytm.Com","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":1.6,"sow":0},{"n":"Perfetti","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":78.9,"sow":0.0051},{"n":"Pizza Hut India Marketing","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":52.6,"sow":0.0228},{"n":"PNB Metlife","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.1,"sow":0},{"n":"Puri Oil Mills","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.7,"sow":0.7143},{"n":"Qualcomm","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.8,"sow":0},{"n":"Rajdhani Group","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":9.2,"sow":0.1087},{"n":"Relaxo Footware","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":8.4,"sow":0.0476},{"n":"Renault India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":20.9,"sow":0.0144},{"n":"The Ayurveda Experience","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Nathabit","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"SAR Group (Livfast, Livpure & Livguard)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.2,"sow":1.0},{"n":"Sbi Card","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.9,"sow":0.5556},{"n":"Sheela Foam (Sleepwell and Kurlon)","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Shree Cement","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":6.9,"sow":0},{"n":"Shree Hari Food Products","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.3,"sow":1.0},{"n":"Shubham Goldiee Masala","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":3.4,"sow":0.0882},{"n":"Somany Ceramics","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.3,"sow":0},{"n":"Sony India","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":10.6,"sow":0.1415},{"n":"Spinny","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"STAR DENTAL CENTRE PRIVATE LIMITED","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.4,"sow":0.25},{"n":"Stonex India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Suzuki Motorcycles","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":4.9,"sow":0},{"n":"Swatch Group","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":7.2,"sow":0.0833},{"n":"Swiss Beauty Cosmetics","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Anish Kumar","adex":2.3,"sow":0.7826},{"n":"Tcns Clothing","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.9,"sow":0.3333},{"n":"The Great Indian Circus","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Trident Global Corp","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.7,"sow":0},{"n":"Uber","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":45.3,"sow":0.0662},{"n":"Underneat","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Uniqlo India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":9.0,"sow":0},{"n":"Urban Company","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":6.8,"sow":0.2353},{"n":"Usha International","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Veeba Foods","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Rohini Das","adex":1.2,"sow":0},{"n":"Vega Industries","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.2,"sow":0},{"n":"Max Life Insurance","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Vinfast","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Khushboo Chowdhary","adex":0,"sow":0},{"n":"Vishal Mega Mart","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Vishnu Packaging","rh":"Kautilya Sharma","ad":"Rishiraj Srivastava","em":"Dakshay Mangal","adex":5.1,"sow":1.0},{"n":"Voltas","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Yash Kanodia","adex":7.7,"sow":0.039},{"n":"Volvo India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.9,"sow":0.2222},{"n":"Whirlpool","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":7.2,"sow":0},{"n":"Wholsum Foods","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"William Grant & Sons India","rh":"Kautilya Sharma","ad":"Tushar Rajvanshi","em":"Shivangi Chaudhary","adex":8.3,"sow":0.2169},{"n":"Win Medicare","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":13.6,"sow":0.0441},{"n":"Wings Pharmaceuticals","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":2.8,"sow":0.4643},{"n":"Wonder Cement","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Adwaitasharanam Eduvision","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0.7,"sow":1.0},{"n":"Bandhan Bank","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":8.8,"sow":0.0114},{"n":"Berger Paints","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":88.6,"sow":0.0192},{"n":"Budge Budge Refineries","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":2.0,"sow":0.05},{"n":"Captain Tmt","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Century Plyboards","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0.1,"sow":0},{"n":"Deys Medical","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":12.2,"sow":0},{"n":"Dollar Industries","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":6.1,"sow":0},{"n":"Dot & Key Wellness Llp","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":4.1,"sow":0.0488},{"n":"Emami","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":116.7,"sow":0.0231},{"n":"G D Pharma","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":20.9,"sow":0.0239},{"n":"Ganesh Grains","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":2.8,"sow":0},{"n":"Greenply","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":6.6,"sow":0},{"n":"Guiltfree Industries","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":9.8,"sow":0},{"n":"IFB Industries","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Joy Cosmetics","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":40.2,"sow":0.0299},{"n":"LTK Industries","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Lux Hosiery","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":9.7,"sow":0.9897},{"n":"Manyavar","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":2.6,"sow":0.1154},{"n":"Mcnroe","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":2.2,"sow":0.2273},{"n":"Mpj Jewellers","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0,"sow":0},{"n":"Pc Chandra Jewellery","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":4.3,"sow":0.0233},{"n":"Priyogopal Bishoyi","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":2.0,"sow":0.1},{"n":"Rupa & Co","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0.7,"sow":0.1429},{"n":"Saj Foods","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":9.8,"sow":0.0612},{"n":"Senco Gold And Diamond","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":15.7,"sow":0.0637},{"n":"Shree Baidyanath Ayurved Bhawan","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":1.4,"sow":0.0714},{"n":"Shyam Steel Industries Ltd","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":4.3,"sow":0.093},{"n":"Tata Steel","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0.1,"sow":0},{"n":"Universal Corporation Limited","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":1.3,"sow":1.0},{"n":"NTPC","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":1.4,"sow":1.0},{"n":"RajasthanTourism","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Bharatiya Janata Party","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":1.6,"sow":1.0},{"n":"Nationalist Congress Party","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"PENSION FUND REGULATORY AND DEVELOPMENT AUTHORITY","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Directorate Of Information And Public Relations","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":2.9,"sow":1.0},{"n":"Adidas","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Government E Marketplace","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Meghalayan Age","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.1,"sow":1.0},{"n":"National Pension System Trust","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0.4,"sow":1.0},{"n":"Ministry of Home Affairs","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0.2,"sow":1.0},{"n":"Ministry of Commerce & Industry","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Ministry of Culture Government of India","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Ministry Of Defence","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Sports & Youth Services Department, Government Of Odisha","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"CENTRAL PUBLIC WORKS DEPT","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"DEPT OF HEALTH & FAMILY WELFARE","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"DEPT OF PHARMACEUTICALS","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"GOVT OF HARYANA","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"GOVT OF UTTARAKHAND","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"DEPT OF ANIMAL HUSBANDRY & DAIRY","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Department Of Tourism","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MINISTRY OF STAT&PROG IMPLEMEN","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MINISTRY OF CIVIL AVIATION","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"MINISTRY OF COMMUNICATIONS & INFO TECH","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"MINISTRY OF CORPORATE AFFAIRS","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Ministry of Education","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"MINISTRY OF ENVT FOREST & CLIMATE CHANGE","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Ministry of External Affairs","rh":"Kautilya Sharma","ad":"Neha Arora","em":"TBH","adex":0,"sow":0},{"n":"Ministry Of Information & Broadcasting","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MINISTRY OF LAW & JUSTICE","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MINISTRY OF MICRO SMALL&MEDIM ENTERPRISE","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MINISTRY OF SKILL DEVP& ENTREPRENEURSHIP","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MINISTRY OF TRIBAL AFFAIRS","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Ministry of Women & Child Development","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"MMTC - PAMP","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"PNB Bank","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"PNB Housing Finance","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"DAVP","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Yogesh Negi","adex":0,"sow":0},{"n":"Min of Consumer Affairs, Food & Public","rh":"Kautilya Sharma","ad":"Neha Arora","em":"Karan Tevetia","adex":0,"sow":0},{"n":"Govt of West Bengal","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0,"sow":0},{"n":"Govt of Bihar","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Govt of Jharkhand","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Govt of Odisha","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0,"sow":0},{"n":"Govt of Assam","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Govt of Chhattisgarh","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"West Bengal Tourism Development Corporation","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0,"sow":0},{"n":"Odisha Tourism Development Corporation","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0,"sow":0},{"n":"Assam Tourism Development Corporation","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Bihar State Tourism Development Corporation","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Jharkhand State Tourism Development Corporation","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Chhattisgarh Tourism Board","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Ministry of Development of North Eastern Region","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"All India Trinamool Congress","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0,"sow":0},{"n":"Communist Party of India","rh":"Liton Sil","ad":"Liton Sil","em":"Mohana Dutta","adex":0.1,"sow":1.0},{"n":"National Insurance Company Limited","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"United Commercial Bank","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Coal India Limited","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Meghalaya Tourism","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Arunachal Pradesh Tourism","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Nagaland Tourism","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Manipur Tourism","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Tripura Tourism Development Corporation","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Mizoram Tourism","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Sikkim Tourism","rh":"Liton Sil","ad":"Liton Sil","em":"TBH-Kolkata","adex":0,"sow":0},{"n":"Danube","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":22.4,"sow":0.7946},{"n":"Qatar Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":4.3,"sow":0.4651},{"n":"Abu Dhabi Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":2.4,"sow":1.0},{"n":"British Airways Plc","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":16.6,"sow":0.0843},{"n":"Tourism Australia (Mu)","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.7,"sow":0.3529},{"n":"Malaysia Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":4.6,"sow":0.0217},{"n":"Royal Commission For Alula","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Genting Singapore","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Disney Cruise Line","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":2.5,"sow":0.6},{"n":"Emirates","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":21.3,"sow":0.0376},{"n":"NEOM","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"DisneyLand","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.1,"sow":1.0},{"n":"Etihad Airways","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":13.8,"sow":0.0217},{"n":"Singapore Airline (Sg)","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":3.8,"sow":0},{"n":"Zespri International","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.4,"sow":0.5},{"n":"Cathay Pacific Airways","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":3.3,"sow":0.0606},{"n":"Walt Disney","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":3.3,"sow":0},{"n":"Turkish Airlines","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0.5,"sow":0},{"n":"Qantas Airways","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":5.0,"sow":0.08},{"n":"New Zealand Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.3,"sow":0},{"n":"Singapore Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.6,"sow":0},{"n":"Guerillascope","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Skyscanner","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.7,"sow":0.0588},{"n":"Grab Holdings","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Air New Zealand Singapore Branch","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Seychelles Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Pran Foods","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":7.7,"sow":0},{"n":"Tag Heuer","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Duolingo Inc","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":4.9,"sow":0.0204},{"n":"Philippine Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":2.0,"sow":0.3},{"n":"Tourism Ireland","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Study Austrailia - Austrade","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Kenya Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Singapore University","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"The Consulate General of Switzerland","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.6,"sow":1.0},{"n":"Giorgio Armani S.P.A","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.3,"sow":1.0},{"n":"Air Asia Berhad","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.2,"sow":1.0},{"n":"Royal Melbourne Institute Of Technology","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Dolce And Gabbana","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Align Tech","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":12.4,"sow":0.0161},{"n":"American Airlines","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Dubai Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":43.0,"sow":0},{"n":"ARAMCO","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":2.8,"sow":0},{"n":"Autodesk","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":5.0,"sow":0},{"n":"Baharian Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Binance Holdings","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.2,"sow":0},{"n":"Binghatti Properties","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"BNW Developers","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Bulgari","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Consulate General of Belarus","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"DAMAC Properties","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":1.0,"sow":0.2},{"n":"Dugasta Properties","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":9.1,"sow":1.0},{"n":"Emaar Properties","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0.5,"sow":0},{"n":"Grammarly","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":35.0,"sow":0},{"n":"Hong Kong Tourism Board","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Hostinger Intl Ltd","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":15.0,"sow":0},{"n":"Jazeera Airways","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0.8,"sow":0},{"n":"Krafton Inc","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":36.1,"sow":0},{"n":"Lions Gate Play Llp","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0.8,"sow":0},{"n":"LVMH","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":1.1,"sow":0},{"n":"M360","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Malaysia Airlines","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"MALIBAN BISCUIT MANUFACTORIES","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Malindo Airways Sdn Bhd","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.2,"sow":1.0},{"n":"Philadelphia CVB","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Qatar Airways","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":1.7,"sow":0},{"n":"R & B Fashion","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"RAK Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0.6,"sow":0.1667},{"n":"Saudi Tourism Authority","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":8.0,"sow":0.2125},{"n":"Andalucia Govt - Spanish Olives","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Taiwan External Trade Development Council","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.0,"sow":1.0},{"n":"Tesla","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"The Gates Foundation","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Turkey Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":1.0,"sow":0},{"n":"Universal Pictures","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.5,"sow":0},{"n":"University Of Melbourne","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.1,"sow":1.0},{"n":"University of Surrey","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"University of Warwick","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.6,"sow":0.1667},{"n":"Western Australia Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":1.1,"sow":0},{"n":"Beyond Properties","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Star Tours","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Ajmal Perfume","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Baume & Mercier","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"University of Southampton","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"University of York","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Sri Lanka Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.2,"sow":0},{"n":"Thailand Authority of Tourism","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"Anthropic","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"nVidia","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Deepseek","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Stripe","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0.1,"sow":0},{"n":"Coursera","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":5.2,"sow":0},{"n":"Mercor","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Fiverr","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Elementor","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Mistral","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0,"sow":0},{"n":"ElevenLabs","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Lulu","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"DP World","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":2.0,"sow":0},{"n":"JLR","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"BYD","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":0.2,"sow":0},{"n":"Trivago","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Rohan L","adex":69.3,"sow":0},{"n":"Perplexity AI","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":2.7,"sow":0},{"n":"godaddy","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0},{"n":"Acer","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":3.2,"sow":0.25},{"n":"Agilitas","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Ashwasurya Realities","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":5.4,"sow":0.0741},{"n":"Atria Convergence Technologies","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":7.5,"sow":0.0667},{"n":"Slice","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Aukera","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Beyond Appliances","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0.4,"sow":1.0},{"n":"Bitcipher Labs","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Blissclub Fitness","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":4.1,"sow":0.0244},{"n":"Bluestone.com","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Canara Bank","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":2.2,"sow":0.6818},{"n":"Cred","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":1.7,"sow":0.0588},{"n":"Cultfit Healthcare","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0.2,"sow":0},{"n":"Curefoods India","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":1.2,"sow":0},{"n":"Dairy Classic Ice Cream","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":4.2,"sow":0},{"n":"Dell India","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":14.3,"sow":0},{"n":"Duroflex","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":2.4,"sow":0},{"n":"Emergent","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Essilor India","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":2.9,"sow":0.1724},{"n":"Fampay","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"First Club","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Fossil","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":0,"sow":0},{"n":"Fyers Securities","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":1.6,"sow":0},{"n":"G R B Dairy Foods","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":10.6,"sow":0},{"n":"Giga Fun","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Greaves Electric Mobility","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0.8,"sow":0},{"n":"Hangyo Ice Creams","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Homevista Decor And Furnishings","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Indiejewel Fashions","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":13.1,"sow":0.1145},{"n":"Intel","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":1.0,"sow":0.2},{"n":"J G Hosiery","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":12.8,"sow":0.0078},{"n":"Kiranakart Technologies Private Limited","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":17.6,"sow":0},{"n":"Kushal's Retail","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":15.4,"sow":0.026},{"n":"Madhu Jayanti Intl PVT Ltd.","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0.2,"sow":1.0},{"n":"Manipal Healthcare","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Miniklub Retail","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0.3,"sow":0.3333},{"n":"Modenik Lifestyle","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":19.5,"sow":0.0051},{"n":"Mtr Foods","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":9.5,"sow":0},{"n":"Newme.Asia","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":1.3,"sow":0.3846},{"n":"Nike India","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":19.3,"sow":0.0518},{"n":"Nobroker Technologies Solutions","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":10.1,"sow":0},{"n":"Oben Electric","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":5.4,"sow":0.0185},{"n":"Om Sree Enterprises","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":8.9,"sow":0.0225},{"n":"Orchard Healthcare","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":1.6,"sow":0},{"n":"Paragon Footwear","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":6.1,"sow":0},{"n":"Phonepe","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":8.2,"sow":0},{"n":"Powerup Money","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Prestige Estates Projects","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0.6,"sow":0.5},{"n":"Puma","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":2.7,"sow":0},{"n":"Razorpay Software","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"River Mobility","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Sangeetha Mobiles","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":3.5,"sow":0},{"n":"Sarvam","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Scapia Technology","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":1.4,"sow":0.5714},{"n":"Seekho App","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Smytten","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Snitch","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0.7,"sow":0.1429},{"n":"Sparsh Foods India","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0.4,"sow":0.25},{"n":"Stable Money","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":10.3,"sow":0.0097},{"n":"Stockgrow","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Stovekraft","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Sunpure Oil","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":11.4,"sow":0.0175},{"n":"Supertails","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Swastiks Masalas Pickles & Food","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":2.0,"sow":0.05},{"n":"Swish","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Tally","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Techno Sport","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0.1,"sow":1.0},{"n":"The Bear House","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Tuco Intelligent","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Ujjivan Small Finance Bank","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Ultraviolette","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0.3,"sow":1.0},{"n":"United States Polo Association","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0.1,"sow":1.0},{"n":"Wakefit","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":1.2,"sow":0.0833},{"n":"White Gold Money","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":7.1,"sow":0},{"n":"Whizdm Innovations/ Money View","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":0,"sow":0},{"n":"Wint Money","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Yash Chandhok","adex":0,"sow":0},{"n":"Smartshift Logistics Solutions","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"3M India","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":4.3,"sow":0.3023},{"n":"Bigbasket.Com","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":130.1,"sow":0.0699},{"n":"Billionbrains Garage Venture","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":4.7,"sow":0},{"n":"Changejar Technologies","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Sooraj Shetty","adex":11.8,"sow":0.0932},{"n":"Crown Beers","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":1.5,"sow":1.0},{"n":"Go Digit General Insurance","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":27.6,"sow":0.0217},{"n":"Id Fresh Food","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":1.7,"sow":1.0},{"n":"Ikea India","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":40.5,"sow":0.0494},{"n":"Adret Retail","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":2.5,"sow":0.04},{"n":"Landmark Group","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":12.9,"sow":0.093},{"n":"Levis","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":23.4,"sow":0.2137},{"n":"Licious","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":5.9,"sow":0.1864},{"n":"Mebigo Labs","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":0.5,"sow":0.4},{"n":"Navi Technologies","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":15.4,"sow":0.3117},{"n":"OpenAI","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":39.2,"sow":0.1556},{"n":"Page Industries","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":1.4,"sow":0.7857},{"n":"Pronto","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":0.1,"sow":0},{"n":"Roppen Transportation Services","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":6.5,"sow":0},{"n":"Smallcase Technologies","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":7.7,"sow":0.987},{"n":"Snabbit","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Blesson Thomas","adex":0.4,"sow":0},{"n":"StoryTV","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":0,"sow":0},{"n":"Toyota Motors","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":6.4,"sow":0.2344},{"n":"Ttk Prestige","rh":"Lokanand Hullur","ad":"Pushpdeep Bahade","em":"Nisianth","adex":17.7,"sow":0.0452},{"n":"Ad6 Advertising","rh":"Lokanand Hullur","ad":"Parv Gupta","em":"Soubir Bhattacharya","adex":0,"sow":0},{"n":"Azerbaijan Airlines","rh":"Lokanand Hullur","ad":"Adil Lakhani","em":"Paridhi Golcha","adex":0,"sow":0}];
+
+  const cliRows = [['EM','RH','AD','Client_Name','Adex','SOW%']];
+  CDATA.forEach(c => cliRows.push([c.em, c.rh, c.ad, c.n, c.adex, +(c.sow*100).toFixed(4)]));
+  const cliWS = XLSX.utils.aoa_to_sheet(cliRows);
+  cliWS['!cols'] = [{wch:24},{wch:20},{wch:22},{wch:50},{wch:10},{wch:8}];
+  XLSX.utils.book_append_sheet(wb, cliWS, 'Client Data');
+
+  XLSX.writeFile(wb, 'JHS_Dashboard_Data.xlsx');
+}
+
+// ─── HELPERS ──────────────────────────────────────────────
+function showSB(id, type, msg){
+  document.getElementById(id).innerHTML = `<div class="sb ${type}">${msg}</div>`;
+}
+function setStep(n){
+  for(let i=1;i<=4;i++){
+    const s = document.getElementById('s'+i);
+    s.className = 'step' + (i<n?' done': i===n?' active':'');
+  }
+}
+loadGHSettings();
+</script>
+</body>
+</html>
